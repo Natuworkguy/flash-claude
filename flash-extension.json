@@ -15,6 +15,18 @@
   ],
   "settings": [
     {
+      "id": "login",
+      "label": "Sign in",
+      "type": "button",
+      "button": "Log in",
+      "run": [
+        "python",
+        "./login.py"
+      ],
+      "timeout": 600,
+      "help": "Installs ant if it is not there, then signs you in in your browser, so no API key is needed."
+    },
+    {
       "id": "api_key",
       "label": "API key",
       "secret": true,

@@ -27,7 +27,12 @@ git clone https://github.com/Natuworkguy/flash-claude
 flash install path@flash-claude
 ```
 
-Then give it an API key from the Claude Console. The easiest place is
+Then press **Log in** in its settings (or `/extension press claude
+login` in the terminal). It installs the `ant` program if it is not
+there and opens your browser to sign in, and no API key is needed. It
+needs a Flash new enough to show buttons in an extension's settings.
+
+Or give it an API key from the Claude Console. The easiest place is
 its own settings: on Flash's Extensions page, **Settings** on Claude,
 then **API key**. It shows as bullets and is never shown again, only
 that it is saved. In the terminal:
@@ -68,6 +73,7 @@ The API key is set on the Extensions page, or with `/extension set claude api_ke
 
 | Setting | Meaning |
 | --- | --- |
+| Log in | A button: installs `ant` if it is missing, then signs you in. |
 | API key (the extension's own setting) | Your key, kept by Flash and shown only as bullets. Goes ahead of `ANTHROPIC_API_KEY`. |
 | `ANTHROPIC_API_KEY` | Your key, if the setting is empty. Not needed after `ant auth login`. |
 | `CLAUDE_EFFORT` | How hard Claude thinks: `low`, `medium`, `high` (the default), `xhigh` or `max`. Higher is slower and costs more; `xhigh` suits long coding work. A reply Flash asks to think harder (Think harder, or Flash turning thinking on by itself) runs at `max`. |

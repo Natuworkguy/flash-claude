@@ -21,8 +21,13 @@ as FLASH_SETTING_API_KEY. Left empty, the environment's is used.
 Settings, from the environment (/set NAME VALUE in Flash):
   ANTHROPIC_API_KEY  the key, unless the setting has one, or `ant auth
                      login` signed you in
-  CLAUDE_EFFORT      low, medium, high (the default), xhigh or max; a
-                     reply Flash asks to think harder is always max
+  CLAUDE_EFFORT      low, medium, high (the default), xhigh or max, used
+                     only where the Effort setting is not handed over (a
+                     Flash from before settings); a reply Flash asks to
+                     think harder is always max
+
+Effort is the extension's own setting, a slider in Flash's message box
+while a @claude model is in use, handed over as FLASH_SETTING_EFFORT.
 """
 
 from __future__ import annotations
@@ -127,6 +132,18 @@ def _version(model: str) -> tuple[int, int]:
     if not found:
         return (0, 0)
     return (int(found.group(1)), int(found.group(2) or 0))
+
+
+def effort_setting() -> str:
+    """The Effort setting (the slider in Flash's message box), then
+    CLAUDE_EFFORT for a Flash too old to hand settings over, then high."""
+
+    for found in (os.environ.get("FLASH_SETTING_EFFORT", ""),
+                  os.environ.get("CLAUDE_EFFORT", "")):
+        found = found.strip().lower()
+        if found in EFFORTS:
+            return found
+    return "high"
 
 
 def adaptive(model: str) -> bool:
@@ -623,8 +640,7 @@ def request_of(ask: dict, flat: bool = False) -> dict:
         # Its reasoning summarized, for Flash to show as it does an Ollama
         # model's thinking.
         params["thinking"] = {"type": "adaptive", "display": "summarized"}
-        effort = os.environ.get("CLAUDE_EFFORT", "").strip().lower()
-        effort = effort if effort in EFFORTS else "high"
+        effort = effort_setting()
         if ask.get("think"):
             # Flash asked it to think harder (Think harder, or Flash
             # deciding a message needs it): as hard as it goes.

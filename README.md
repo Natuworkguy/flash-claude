@@ -76,7 +76,8 @@ The API key is set on the Extensions page, or with `/extension set claude api_ke
 | Log in | A button: installs `ant` if it is missing, then signs you in. |
 | API key (the extension's own setting) | Your key, kept by Flash and shown only as bullets. Goes ahead of `ANTHROPIC_API_KEY`. |
 | `ANTHROPIC_API_KEY` | Your key, if the setting is empty. Not needed after `ant auth login`. |
-| `CLAUDE_EFFORT` | How hard Claude thinks: `low`, `medium`, `high` (the default), `xhigh` or `max`. Higher is slower and costs more; `xhigh` suits long coding work. A reply Flash asks to think harder (Think harder, or Flash turning thinking on by itself) runs at `max`. |
+| Effort (the extension's own setting) | How hard Claude thinks: `low`, `medium`, `high` (the default), `xhigh` or `max`. Higher is slower and costs more; `xhigh` suits long coding work. While a `@claude` model is in use it is a slider in Flash's message box, beside the model; it is also on the Extensions page and in `/settings`. A reply Flash asks to think harder (Think harder, or Flash turning thinking on by itself) runs at `max`. |
+| `CLAUDE_EFFORT` | The same, for a Flash too old to have the Effort setting. |
 
 ## How it talks to Claude
 

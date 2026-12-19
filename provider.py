@@ -46,6 +46,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from accounts import prepare_sdk, selected_account, signed_in
+
 HERE = Path(os.environ.get("FLASH_EXTENSION_DIR") or Path(__file__).parent)
 DEPS = HERE / ".deps"
 PILLOW = HERE / ".pillow"
@@ -99,13 +101,25 @@ def api_key() -> str | None:
 
 
 def client_of(anthropic, **options):
-    key = api_key()
+    key = None if selected_account() else api_key()
     return anthropic.Anthropic(**({"api_key": key} if key else {}),
                                **options)
 
 
 def say(answer: dict) -> None:
     print(json.dumps(answer), flush=True)
+
+
+def login_help() -> str:
+    name = selected_account()
+    if name:
+        return f"Sign in to Claude account {name!r} with the Log in button."
+    return NO_KEY
+
+
+def reply_cache() -> Path:
+    name = selected_account()
+    return CACHE / name if name else CACHE
 
 
 # Names -----------------------------------------------------------------------
@@ -267,11 +281,12 @@ def keep(content: str, calls: list, blocks: list) -> None:
     """Keep BLOCKS, the reply as Claude wrote it, for its replay."""
 
     try:
-        CACHE.mkdir(parents=True, exist_ok=True)
-        (CACHE / f"{_key(content, calls)}.json").write_text(
+        cache = reply_cache()
+        cache.mkdir(parents=True, exist_ok=True)
+        (cache / f"{_key(content, calls)}.json").write_text(
             json.dumps(blocks), encoding="utf-8",
         )
-        kept = sorted(CACHE.glob("*.json"), key=lambda p: p.stat().st_mtime)
+        kept = sorted(cache.glob("*.json"), key=lambda p: p.stat().st_mtime)
         for old in kept[:-KEEP_REPLIES]:
             old.unlink(missing_ok=True)
     except OSError:
@@ -281,7 +296,7 @@ def keep(content: str, calls: list, blocks: list) -> None:
 def kept(content: str, calls: list) -> list | None:
     try:
         found = json.loads(
-            (CACHE / f"{_key(content, calls)}.json").read_text("utf-8")
+            (reply_cache() / f"{_key(content, calls)}.json").read_text("utf-8")
         )
     except (OSError, ValueError):
         return None
@@ -598,7 +613,8 @@ def models() -> None:
     the key works, else the current ones."""
 
     listed = []
-    if (DEPS / "anthropic").is_dir():
+    name = selected_account()
+    if (not name or signed_in(name)) and (DEPS / "anthropic").is_dir():
         try:
             client = client_of(sdk(), max_retries=0, timeout=10.0)
             for model in client.models.list():
@@ -656,7 +672,7 @@ def _error(anthropic, exc) -> dict:
     """What went wrong, said so the user knows what to do about it."""
 
     if isinstance(exc, anthropic.AuthenticationError):
-        return {"error": "Claude did not accept the API key. " + NO_KEY,
+        return {"error": "Claude did not accept the credentials. " + login_help(),
                 "status": 401}
     if isinstance(exc, anthropic.PermissionDeniedError):
         return {"error": f"Not allowed: {exc.message}", "status": 403}
@@ -760,7 +776,7 @@ def chat(ask: dict) -> None:
         # No key and no `ant auth login`: the SDK says so before asking.
         if "authentication" not in str(exc).lower():
             raise
-        say({"error": NO_KEY, "status": 401})
+        say({"error": login_help(), "status": 401})
         return
 
     whole = answer_of(final)
@@ -782,6 +798,12 @@ def chat(ask: dict) -> None:
 def main() -> None:
     ask = json.load(sys.stdin)
     try:
+        name = selected_account()
+        if name:
+            if ask.get("action") == "chat" and not signed_in(name):
+                say({"error": login_help(), "status": 401})
+                return
+            prepare_sdk(name)
         if ask.get("action") == "models":
             models()
         elif ask.get("action") == "chat":

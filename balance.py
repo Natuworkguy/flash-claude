@@ -25,6 +25,8 @@ from pathlib import Path
 HERE = Path(os.environ.get("FLASH_EXTENSION_DIR") or Path(__file__).parent)
 sys.path.insert(0, str(HERE))
 
+from accounts import selected_account  # noqa: E402
+
 KEPT = HERE / ".balance.json"
 KEEP_FOR = 15 * 60          # the data changes a few times a day at most
 LONGEST = dt.timedelta(days=31)   # what one request may span
@@ -92,7 +94,7 @@ def fresh_note(refreshed: str | None) -> str:
 
 
 def line() -> str:
-    if setting("show_balance") != "1":
+    if setting("show_balance") != "1" or selected_account():
         return ""
     key = admin_key()
     if not key:

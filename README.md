@@ -32,7 +32,7 @@ login` in the terminal). It installs the `ant` program if it is not
 there and opens your browser to sign in, and no API key is needed. It
 needs a Flash new enough to show buttons in an extension's settings.
 
-Or give it an API key from the Claude Console. The easiest place is
+Or leave **Account** blank and give it an API key from the Claude Console. The easiest place is
 its own settings: on Flash's Extensions page, **Settings** on Claude,
 then **API key**. It shows as bullets and is never shown again, only
 that it is saved. In the terminal:
@@ -49,6 +49,36 @@ with `ant auth login`.
 The first request installs Anthropic's Python SDK into the extension's
 own folder, which takes a few seconds once. Nothing is added to the
 Python Flash runs on.
+
+## Switch Claude accounts
+
+In Flash, open **Extensions → Claude → Settings**, set **Account** to a
+name such as `personal`, and press **Log in**. Finish the official Claude
+Console sign-in in your browser. To add a second account, enter another
+name such as `work` and press **Log in** again. To switch back, enter
+`personal` without signing in again. For terminal use:
+
+```text
+/extension set claude account personal
+/extension press claude login
+/extension set claude account work
+/extension press claude login
+/extension set claude account personal
+```
+
+Names ignore case and can contain up to 32 letters, digits, hyphens or
+underscores, starting with a letter or digit. The setting applies to
+future Claude requests from this Flash installation, including requests
+from existing chats. To keep messages separate, start a new chat before
+using a different account. Flash does not switch accounts when sign-in
+fails or a limit is reached.
+
+Leave **Account** blank to return to your original API key or `ant`
+sign-in. Named accounts use the browser sign-in, not the default API key,
+and don't show the default account's balance. Each named sign-in is
+managed by `ant` in its own local directory under
+`~/.flash/claude-accounts/`. The extension does not alter the sign-ins
+used by other applications.
 
 ## Models
 
@@ -73,7 +103,8 @@ The API key is set on the Extensions page, or with `/extension set claude api_ke
 
 | Setting | Meaning |
 | --- | --- |
-| Log in | A button: installs `ant` if it is missing, then signs you in. |
+| Account | Pick a named Claude sign-in. Blank keeps the existing credentials. |
+| Log in | A button: installs `ant` if it is missing, then signs you in to the selected account. |
 | API key (the extension's own setting) | Your key, kept by Flash and shown only as bullets. Goes ahead of `ANTHROPIC_API_KEY`. |
 | `ANTHROPIC_API_KEY` | Your key, if the setting is empty. Not needed after `ant auth login`. |
 | Effort (the extension's own setting) | How hard Claude thinks: `low`, `medium`, `high` (the default), `xhigh` or `max`. Higher is slower and costs more; `xhigh` suits long coding work. While a `@claude` model is in use it is a slider in Flash's message box, beside the model; it is also on the Extensions page and in `/settings`. A reply Flash asks to think harder (Think harder, or Flash turning thinking on by itself) runs at `max`. |
@@ -110,9 +141,9 @@ models as running on your own machine.
 python -m pytest
 ```
 
-The tests use a stand-in for the SDK and never call the API. With Flash
-installed in the same environment, one more test installs the extension
-into a temporary Flash and lists its models.
+The account tests exercise the login, provider and balance programs
+with stand-ins for `ant` and the SDK. They do not open a browser or
+call the API.
 
 MIT licensed. See [LICENSE](LICENSE).
 

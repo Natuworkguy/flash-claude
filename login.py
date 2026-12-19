@@ -20,6 +20,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from accounts import auth_dir, login_env, selected_account
+
 RELEASES = ("https://api.github.com/repos/anthropics/anthropic-cli/"
             "releases/latest")
 DOWNLOAD = ("https://github.com/anthropics/anthropic-cli/releases/download/"
@@ -50,11 +52,11 @@ def tool(name: str) -> str | None:
         name, path=os.pathsep.join(str(p) for p in places()))
 
 
-def run(argv: list[str]) -> int:
+def run(argv: list[str], env: dict[str, str] | None = None) -> int:
     say("$ " + " ".join(argv))
     try:
         return subprocess.run(argv, check=False,  # nosec B603
-                              stdin=subprocess.DEVNULL).returncode
+                              stdin=subprocess.DEVNULL, env=env).returncode
     except OSError as exc:
         say(f"Could not run {argv[0]}: {exc}")
         return 1
@@ -124,6 +126,13 @@ def install() -> str | None:
 
 
 def main() -> int:
+    try:
+        account = selected_account()
+        if account:
+            auth_dir(account).mkdir(mode=0o700, parents=True, exist_ok=True)
+    except (OSError, ValueError) as exc:
+        say(str(exc))
+        return 1
     ant = tool("ant")
     if ant:
         say(f"ant is installed at {ant}.")
@@ -137,13 +146,19 @@ def main() -> int:
         say(f"Installed ant at {ant}.")
     say("Signing in. Your browser opens to sign in and pick a workspace; "
         "this waits until you finish there.")
-    code = run([ant, "auth", "login"])
+    if account:
+        say(f"Signing in to the Flash account {account!r}.")
+    code = run([ant, "auth", "login"], login_env(account) if account else None)
     if code:
         say("Not signed in yet. Press Log in to try again.")
         return code
-    run([ant, "auth", "status"])
-    say("Signed in. The models show in Flash's model picker; an API key "
-        "in the settings above still goes first if one is set.")
+    if account:
+        say(f"Signed in to {account!r}. Leave Account on this name to "
+            "use it for your Claude requests.")
+    else:
+        run([ant, "auth", "status"])
+        say("Signed in. The models show in Flash's model picker; an API key "
+            "in the settings above still goes first if one is set.")
     return 0
 
 

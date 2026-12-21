@@ -170,3 +170,23 @@ class AccountEntryPoints(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AccountPicker(unittest.TestCase):
+    def test_lists_safe_saved_names_without_token_contents(self):
+        with tempfile.TemporaryDirectory() as root:
+            home = Path(root)
+            base = home / ".flash" / "claude-accounts"
+            for name in ("personal", "work", "unfinished", "bad name"):
+                folder = base / name / "credentials"
+                folder.mkdir(parents=True)
+                if name != "unfinished":
+                    (folder / "default.json").write_text("PRIVATE_TOKEN")
+            env = {**os.environ, "HOME": root, "FLASH_SETTING_ACCOUNT": "Work"}
+            got = subprocess.check_output([sys.executable, str(ROOT / "list_accounts.py")], env=env, text=True)
+            self.assertEqual(json.loads(got), [
+                {"value": "", "label": "Default account"},
+                {"value": "personal", "label": "personal"},
+                {"value": "Work", "label": "work"},
+            ])
+            self.assertNotIn("PRIVATE_TOKEN", got)

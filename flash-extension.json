@@ -1,7 +1,7 @@
 {
   "name": "claude",
   "description": "Anthropic's Claude models, as @claude/<model>",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "icon": "icon.svg",
   "providers": [
     {
@@ -18,7 +18,12 @@
     {
       "id": "account",
       "label": "Account",
-      "help": "Type an account name, then press Log in. Switch by entering another name. Blank uses your original Claude sign-in or API key."
+      "help": "Pick a saved Claude account, or Add another account and enter its name. Default uses your existing sign-in or API key.",
+      "choices_run": [
+        "python",
+        "./list_accounts.py"
+      ],
+      "choices_custom": true
     },
     {
       "id": "login",
@@ -30,7 +35,7 @@
         "./login.py"
       ],
       "timeout": 600,
-      "help": "Installs ant if needed and signs in to the selected account in your browser. Use a different Account name to keep another sign-in."
+      "help": "Signs in with Claude in your browser. Pick or name the account first; its sign-in stays separate."
     },
     {
       "id": "api_key",

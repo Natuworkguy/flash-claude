@@ -52,11 +52,12 @@ Python Flash runs on.
 
 ## Switch Claude accounts
 
-In Flash, open **Extensions → Claude → Settings**, set **Account** to a
-name such as `personal`, and press **Log in**. Finish the official Claude
-Console sign-in in your browser. To add a second account, enter another
-name such as `work` and press **Log in** again. To switch back, enter
-`personal` without signing in again. For terminal use:
+In Flash, open **Extensions → Claude → Settings**. In **Account**, choose
+**Add another account…**, type a name such as `personal`, and press **Log
+in**. Finish the official Claude Console sign-in in your browser. Repeat
+with another name such as `work`. Then pick either saved account from the
+dropdown without signing in again. On earlier versions of Flash the field
+is plain text; enter the saved name instead. For terminal use:
 
 ```text
 /extension set claude account personal

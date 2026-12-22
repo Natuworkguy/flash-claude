@@ -1,7 +1,7 @@
 {
   "name": "claude",
   "description": "Claude models through the API or your Claude plan",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "icon": "icon.svg",
   "providers": [
     {
@@ -52,14 +52,14 @@
       "id": "plan_login",
       "label": "Claude subscription sign-in",
       "type": "button",
-      "button": "Connect Claude Plan",
+      "button": "Connect Claude to Flash",
       "run": [
         "python",
         "./plan.py",
         "login"
       ],
       "timeout": 520,
-      "help": "Pick a plan account above, sign in in your browser, then choose a model under Claude Plan. Uses your plan limit. Never falls back to API billing. Any extra usage you enabled in Claude still applies."
+      "help": "Your browser may say Claude Code, not Flash. That’s expected: Flash uses Anthropic’s official Claude Code to sign in. When you’re done, return to Flash and pick a Claude Plan model. This uses your plan limits, not API billing. Any extra usage you enabled in Claude still applies."
     },
     {
       "id": "account",

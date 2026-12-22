@@ -1,7 +1,7 @@
 {
   "name": "claude",
   "description": "Claude models through the API or your Claude plan",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "icon": "icon.svg",
   "providers": [
     {
@@ -11,7 +11,12 @@
         "python",
         "./provider.py"
       ],
-      "timeout": 600
+      "timeout": 600,
+      "account": {
+        "group": "claude",
+        "label": "API",
+        "detail": "Console billing"
+      }
     },
     {
       "name": "claude-plan",
@@ -20,7 +25,12 @@
         "python",
         "./plan.py"
       ],
-      "timeout": 600
+      "timeout": 600,
+      "account": {
+        "group": "claude",
+        "label": "Personal",
+        "detail": "Subscription"
+      }
     }
   ],
   "settings": [

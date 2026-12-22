@@ -27,7 +27,7 @@ git clone https://github.com/Natuworkguy/flash-claude
 flash install path@flash-claude
 ```
 
-Then press **Log in** in its settings (or `/extension press claude
+For API usage, press **Connect Claude Console** in its settings (or `/extension press claude
 login` in the terminal). It installs the `ant` program if it is not
 there and opens your browser to sign in, and no API key is needed. It
 needs a Flash new enough to show buttons in an extension's settings.
@@ -49,6 +49,30 @@ with `ant auth login`.
 The first request installs Anthropic's Python SDK into the extension's
 own folder, which takes a few seconds once. Nothing is added to the
 Python Flash runs on.
+
+## Use your Claude subscription
+
+In **Extensions → Claude → Settings**:
+
+1. If you don't already have Claude Code, click **Install Claude Code**
+   (macOS and Linux). On Windows, follow Anthropic's [setup instructions](https://code.claude.com/docs/en/setup).
+2. Click **Connect Claude Plan** and choose your Claude subscription in
+   the browser, not Claude Console. A verified sign-in says Connected.
+3. Choose **Claude Plan Sonnet**, **Opus**, or **Haiku** in the model
+   picker, or use `/model @claude-plan/sonnet`.
+
+**Plan account** is optional. Give each plan login a short name if
+you want to switch between accounts. Sign-ins are isolated from one
+another and from the existing Claude Console sign-in.
+
+This uses the official Claude Code binary in print mode, with all its
+built-in and MCP tools disabled. Claude can propose a **Flash** tool;
+Flash still applies its normal permission and approval rules. This mode
+supports text and Flash tool requests, not image input or token-by-token
+streaming. It does not use API keys or fall back to Console. Anthropic
+applies your [subscription limits](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
+and any extra usage you've enabled for that plan. Use an
+`@claude/…` model to explicitly switch back to the API provider.
 
 ## Switch Claude accounts
 
@@ -105,10 +129,10 @@ The API key is set on the Extensions page, or with `/extension set claude api_ke
 | Setting | Meaning |
 | --- | --- |
 | Account | Pick a named Claude sign-in. Blank keeps the existing credentials. |
-| Log in | A button: installs `ant` if it is missing, then signs you in to the selected account. |
+| Connect Claude Console | A button: installs `ant` if it is missing, then signs you in to the selected account. |
 | API key (the extension's own setting) | Your key, kept by Flash and shown only as bullets. Goes ahead of `ANTHROPIC_API_KEY`. |
 | `ANTHROPIC_API_KEY` | Your key, if the setting is empty. Not needed after `ant auth login`. |
-| Effort (the extension's own setting) | How hard Claude thinks: `low`, `medium`, `high` (the default), `xhigh` or `max`. Higher is slower and costs more; `xhigh` suits long coding work. While a `@claude` model is in use it is a slider in Flash's message box, beside the model; it is also on the Extensions page and in `/settings`. A reply Flash asks to think harder (Think harder, or Flash turning thinking on by itself) runs at `max`. |
+| Effort (the extension's own setting) | How hard Claude thinks: `low`, `medium`, `high` (the default), `xhigh` or `max`. Higher is slower and costs more; `xhigh` suits long coding work. While a `@claude` model is in use it is a slider in Flash's message box, beside the model; the picker is in the prompt bar. A reply Flash asks to think harder (Think harder, or Flash turning thinking on by itself) runs at `max`. |
 | `CLAUDE_EFFORT` | The same, for a Flash too old to have the Effort setting. |
 
 ## How it talks to Claude

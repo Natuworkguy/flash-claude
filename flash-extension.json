@@ -1,7 +1,7 @@
 {
   "name": "claude",
-  "description": "Anthropic's Claude models, as @claude/<model>",
-  "version": "0.5.1",
+  "description": "Claude models through the API or your Claude plan",
+  "version": "0.6.0",
   "icon": "icon.svg",
   "providers": [
     {
@@ -12,36 +12,85 @@
         "./provider.py"
       ],
       "timeout": 600
+    },
+    {
+      "name": "claude-plan",
+      "description": "Claude subscription usage, no API fallback",
+      "run": [
+        "python",
+        "./plan.py"
+      ],
+      "timeout": 600
     }
   ],
   "settings": [
     {
+      "id": "plan_account",
+      "label": "Plan account",
+      "help": "Choose or name a Claude subscription sign-in, separate from the Console account below.",
+      "choices_run": [
+        "python",
+        "./plan.py",
+        "list"
+      ],
+      "choices_custom": true
+    },
+    {
+      "id": "plan_install",
+      "label": "Claude Code setup",
+      "type": "button",
+      "button": "Install Claude Code",
+      "run": [
+        "python",
+        "./plan.py",
+        "install"
+      ],
+      "timeout": 520,
+      "help": "Installs Anthropic’s official Claude Code if needed. Skip this if you already have it."
+    },
+    {
+      "id": "plan_login",
+      "label": "Claude subscription sign-in",
+      "type": "button",
+      "button": "Connect Claude Plan",
+      "run": [
+        "python",
+        "./plan.py",
+        "login"
+      ],
+      "timeout": 520,
+      "help": "Pick a plan account above, sign in in your browser, then choose a model under Claude Plan. Uses your plan limit. Never falls back to API billing. Any extra usage you enabled in Claude still applies."
+    },
+    {
       "id": "account",
-      "label": "Account",
+      "label": "API account",
       "help": "Pick a saved Claude account, or Add another account and enter its name. Default uses your existing sign-in or API key.",
       "choices_run": [
         "python",
         "./list_accounts.py"
       ],
-      "choices_custom": true
+      "choices_custom": true,
+      "advanced": true
     },
     {
       "id": "login",
-      "label": "Sign in",
+      "label": "Claude Console sign-in",
       "type": "button",
-      "button": "Log in",
+      "button": "Connect Claude Console",
       "run": [
         "python",
         "./login.py"
       ],
       "timeout": 600,
-      "help": "Signs in with Claude in your browser. Pick or name the account first; its sign-in stays separate."
+      "help": "Signs in with Claude in your browser. Pick or name the account first; its sign-in stays separate.",
+      "advanced": true
     },
     {
       "id": "api_key",
       "label": "Default account API key",
       "secret": true,
-      "help": "Used only when Account is blank, ahead of ANTHROPIC_API_KEY or the existing ant login."
+      "help": "Used only when Account is blank, ahead of ANTHROPIC_API_KEY or the existing ant login.",
+      "advanced": true
     },
     {
       "id": "effort",
@@ -55,20 +104,23 @@
         "max"
       ],
       "default": "high",
-      "help": "How hard Claude thinks, on models from 4.6 on. A reply Flash asks to think harder always goes to max."
+      "help": "How hard Claude thinks, on models from 4.6 on. A reply Flash asks to think harder always goes to max.",
+      "hidden": true
     },
     {
       "id": "show_balance",
       "label": "Show my balance",
       "type": "switch",
       "default": false,
-      "help": "While a @claude model is in use, your API balance shows under the message box. Needs an Admin API key. Only applies when Account is blank."
+      "help": "While a @claude model is in use, your API balance shows under the message box. Needs an Admin API key. Only applies when Account is blank.",
+      "advanced": true
     },
     {
       "id": "admin_key",
       "label": "Admin API key",
       "secret": true,
-      "help": "Only for the balance: Claude Console, Settings, Admin keys. Reads what your organization has spent, nothing else. ANTHROPIC_ADMIN_KEY if empty."
+      "help": "Only for the balance: Claude Console, Settings, Admin keys. Reads what your organization has spent, nothing else. ANTHROPIC_ADMIN_KEY if empty.",
+      "advanced": true
     },
     {
       "id": "balance",
@@ -77,12 +129,14 @@
       "default": 0,
       "min": 0,
       "max": 1000000,
-      "help": "The credit you had on the day below, so Flash can say what is left. Left at 0, it shows this month's spending instead."
+      "help": "The credit you had on the day below, so Flash can say what is left. Left at 0, it shows this month's spending instead.",
+      "advanced": true
     },
     {
       "id": "balance_date",
       "label": "Balance as of",
-      "help": "The day that balance was right, like 2026-11-01."
+      "help": "The day that balance was right, like 2026-11-01.",
+      "advanced": true
     }
   ],
   "ui": {
